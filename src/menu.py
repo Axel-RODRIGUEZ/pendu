@@ -30,7 +30,7 @@ def display_sub_menu(screen, events):
     font = pygame.font.SysFont("Arial", 30)
     buttons = [
     {"label": "Easy", "rect": pygame.Rect(300, 200, 200, 50), "action": "easy_hangman"},
-    {"label": "Medium", "rect": pygame.Rect(300, 300, 200, 50), "action": "meduim_hangman"},
+    {"label": "Medium", "rect": pygame.Rect(300, 300, 200, 50), "action": "medium_hangman"},
     {"label": "Hard", "rect": pygame.Rect(300, 400, 200, 50), "action": "hard_hangman"},
     {"label": "Return to menu", "rect": pygame.Rect(300, 500, 200, 50), "action": "menu"},
 ]
