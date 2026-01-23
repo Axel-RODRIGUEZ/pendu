@@ -1,12 +1,11 @@
 import pygame
 import sys
-from src import menu, hanged_man
+from src import menu, hanged_man, score
 def init():
     pygame.init()
 
     SCREEN = pygame.display.set_mode((800, 600))
     pygame.display.set_caption("Jeu du Pendu")
-    play_button = pygame.Rect(300, 250, 200, 50)
 
     state = "menu"
 
@@ -19,14 +18,30 @@ def init():
 
         SCREEN.fill((255, 255, 255))
 
-        if state == "menu":
-            state = menu.display_menu(SCREEN, events)
-        elif state == "diff_sub_menu":
-            state = menu.display_sub_menu(SCREEN, events)
-        elif state == "game":
-            state = hanged_man.update(SCREEN, events)
-        elif state == "quit":
-            run = False
+        match state:
+            #MENU AND SUB MENUS
+            case "menu":
+                state = menu.display_menu(SCREEN, events)
+            case "difficulty_menu":
+                state = menu.display_sub_menu(SCREEN, events)
+            case "word_list_menu":
+                state = menu.word_list_sub_menu(SCREEN, events)
+            case "score_menu":
+                state = menu.score_sub_menu(SCREEN, events)
+
+            # GAME DIFFICULTY PLAYED ON 
+            case "easy_hangman":
+                state = hanged_man.easy_gamemode(SCREEN, events)
+            case "medium_hangman":
+                state = hanged_man.medium_gamemode(SCREEN, events)
+            case "hard_hang":
+                state = hanged_man.hard_gamemode(SCREEN, events)
+
+            # QUIT
+            case "quit":
+                run = False
+            case _:
+                pass #error
 
 
         pygame.display.flip()
