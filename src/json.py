@@ -49,6 +49,20 @@ def add_word(word, all_words):
         return True
     return False
 
+def delete_word_from_json(word_to_remove, all_words, filepath="src/words.json"):
+    found = False
+    # On cherche dans chaque catégorie (easy, medium, hard)
+    for category in all_words:
+        if word_to_remove in all_words[category]:
+            all_words[category].remove(word_to_remove)
+            found = True
+            break # Mot trouvé et supprimé, on peut arrêter la boucle
+    
+    if found:
+        with open(filepath, "w", encoding="utf-8") as f:
+            json.dump(all_words, f, indent=4, ensure_ascii=False)
+    return found
+
 def check_json_created():
     try:
         with open('words.json', 'w') as f:

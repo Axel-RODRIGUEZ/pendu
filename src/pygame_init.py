@@ -46,6 +46,14 @@ def init():
                     if success:
                         print(f"'{new_word}' ajouté avec succès !")
                     input_box = None 
+
+            case "delete_word_mode":
+                new_state, word_to_delete = menu.delete_word_screen(SCREEN, events, all_words)
+                state = new_state
+                
+                if word_to_delete:
+                    success = json.delete_word_from_json(word_to_delete, all_words)
+                    
             case "score_menu":
                 state = menu.score_sub_menu(SCREEN, events)
             case "win":

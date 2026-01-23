@@ -68,7 +68,8 @@ def word_list_sub_menu(screen, events, all_words):
 
     # Tes boutons existants
     buttons = [
-        {"label": "Add Word", "rect": pygame.Rect(300, 300, 200, 50), "action": "add_word_mode"},
+        {"label": "Add Word", "rect": pygame.Rect(300, 200, 200, 50), "action": "add_word_mode"},
+        {"label": "Delete Word", "rect": pygame.Rect(300, 300, 200, 50), "action": "delete_word_mode"},
         {"label": "Return", "rect": pygame.Rect(300, 400, 200, 50), "action": "menu"},
     ]
 
@@ -188,3 +189,49 @@ def add_word_screen(screen, events, input_box):
     screen.blit(help_text, (280, 320))
 
     return "add_word_mode", None
+
+def delete_word_screen(screen, events, all_words):
+    screen.fill((255, 230, 230)) # Un fond légèrement rouge pour la suppression
+    font = pygame.font.SysFont("Arial", 25)
+    title_font = pygame.font.SysFont("Arial", 35, bold=True)
+    
+    screen.blit(title_font.render("Cliquez sur un mot pour le supprimer", True, (150, 0, 0)), (150, 50))
+
+    word_buttons = []
+    y_offset = 120
+
+    for category, words in all_words.items():
+
+        cat_surf = font.render(f"{category.upper()} :", True, (0, 0, 0))
+        screen.blit(cat_surf, (50, y_offset))
+        
+        x_offset = 180
+
+        for word in words[-5:]:
+            word_rect = pygame.Rect(x_offset, y_offset - 5, 100, 35)
+            word_buttons.append({"word": word, "rect": word_rect})
+            
+
+            pygame.draw.rect(screen, (200, 200, 200), word_rect, border_radius=5)
+            text_surf = font.render(word, True, (0, 0, 0))
+            screen.blit(text_surf, (x_offset + 5, y_offset))
+            
+            x_offset += 110 
+        y_offset += 60
+
+
+    return_rect = pygame.Rect(300, 500, 200, 50)
+    pygame.draw.rect(screen, (100, 100, 100), return_rect)
+    screen.blit(font.render("RETOUR", True, (255, 255, 255)), (360, 510))
+
+    for event in events:
+        if event.type == pygame.MOUSEBUTTONDOWN:
+    
+            for btn in word_buttons:
+                if btn["rect"].collidepoint(event.pos):
+                    return "word_list_menu", btn["word"]
+ 
+            if return_rect.collidepoint(event.pos):
+                return "word_list_menu", None
+
+    return "delete_word_mode", None
