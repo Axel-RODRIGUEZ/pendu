@@ -40,7 +40,7 @@ def init():
 
             # GAME DIFFICULTY PLAYED ON 
             case "easy_hangman":
-                result = hanged_man.easy_gamemode(SCREEN, events, all_words)
+                result = hanged_man.Easy_Gamemode.easy_gamemode(SCREEN, events, all_words)
                 state = result[0]
                 if state == "win":
                     last_errors = result[1]
