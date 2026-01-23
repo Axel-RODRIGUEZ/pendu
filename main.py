@@ -1,4 +1,8 @@
-from src.menu import menu
+import pygame
+import sys
+from src import pygame_init
+import json
 
 if __name__ == "__main__":
-    menu()
+
+    pygame_init.init()
