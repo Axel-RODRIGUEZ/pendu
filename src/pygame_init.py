@@ -1,6 +1,6 @@
 import pygame
 import sys
-from src import menu, hanged_man, score
+from src import menu, hanged_man
 def init():
     pygame.init()
 
