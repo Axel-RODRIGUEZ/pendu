@@ -1,72 +1,59 @@
 import pygame
 import random
-from src.menu import win_menu, loose_menu
-# Variables d'état de la partie
-target_word = ""
-guessed_letters = []
-errors = 0
-game_initialized = False
 
-class Easy_Gamemode():
-    def init_easy_game(all_words):
-        """Initialise une nouvelle partie"""
-        global target_word, guessed_letters, errors, game_initialized
-        # On pioche dans la liste "easy" de ton JSON
-        target_word = random.choice(all_words["easy"]).upper()
-        guessed_letters = []
-        errors = 0
-        game_initialized = True
+class HangmanGame:
+    def __init__(self, difficulty, all_words):
+        # Ingrédients (Attributs) : propres à CHAQUE partie
+        self.target_word = random.choice(all_words[difficulty]).upper()
+        self.guessed_letters = []
+        self.errors = 0
+        self.font = pygame.font.SysFont("Arial", 50)
+        print(f"Partie lancée ! Mot à deviner : {self.target_word}") 
 
-    def easy_gamemode(screen, events, all_words):
-        global target_word, guessed_letters, errors, game_initialized
-
-        # 1. Si aucune partie n'est lancée, on en crée une
-        if not game_initialized:
-            Easy_Gamemode.init_easy_game(all_words)
-
-        # 2. Gestion des entrées (Events)
+    def update(self, events):
+        # Pouvoir de logique : on vérifie les touches
         for event in events:
             if event.type == pygame.KEYDOWN:
-                # On récupère la lettre pressée
                 letter = pygame.key.name(event.key).upper()
-                
-                # Si c'est une lettre pas encore tentée
                 if len(letter) == 1 and letter.isalpha():
-                    if letter not in guessed_letters:
-                        guessed_letters.append(letter)
-                        # Si la lettre n'est pas dans le mot -> Erreur !
-                        if letter not in target_word:
-                            errors += 1
+                    if letter not in self.guessed_letters:
+                        self.guessed_letters.append(letter)
+                        if letter not in self.target_word:
+                            self.errors += 1
 
-        # 3. Logique d'affichage (Dessin)
-        screen.fill((255, 255, 255)) # Fond blanc
-        
-        # Affichage du mot caché (ex: A _ _ L E)
-        display_word = ""
-        for char in target_word:
-            if char in guessed_letters:
-                display_word += char + " "
-            else:
-                display_word += "_ "
-                
-        # Rendu du texte (utilise ta police définie au préalable)
-        font = pygame.font.SysFont("Arial", 50)
-        text_surface = font.render(display_word, True, (0, 0, 0))
-        screen.blit(text_surface, (300, 400))
-
-        # 4. Vérification Victoire / Défaite
-        if all(char in guessed_letters for char in target_word):
-            game_initialized = False
-            return "win", errors
+        # On vérifie si c'est fini
+        if all(char in self.guessed_letters for char in self.target_word):
+            return "win", self.errors
+        if self.errors >= 7:
+            return "loose", self.target_word
             
-        if errors >= 7: # Limite de fautes
-            game_initialized = False
-            return "loose", target_word
+        return None, None
 
-        return "easy_hangman", None # On reste dans le jeu
+    def draw(self, screen):
+        # Pouvoir d'affichage : le mot et le pendu
+        
+        # 1. Dessiner le mot (ex: A _ _ L E)
+        display_word = ""
+        for char in self.target_word:
+            display_word += (char if char in self.guessed_letters else "_") + " "
+            
+        text_surf = self.font.render(display_word, True, (0, 0, 0))
+        screen.blit(text_surf, (350, 400))
+        
+        # 2. Appeler le dessin du bonhomme
+        self.draw_hangman(screen)
 
-def medium_gamemode(screen, events):
-    pass
+    def draw_hangman(self, screen):
 
-def hard_gamemode(screen, events):
-    pass
+        color = (0, 0, 0)
+        pygame.draw.line(screen, color, (100, 500), (300, 500), 5) 
+        pygame.draw.line(screen, color, (200, 500), (200, 150), 5) 
+        pygame.draw.line(screen, color, (200, 150), (350, 150), 5) 
+        pygame.draw.line(screen, color, (350, 150), (350, 200), 5) 
+
+        if self.errors >= 1: pygame.draw.circle(screen, color, (350, 230), 30, 3) 
+        if self.errors >= 2: pygame.draw.line(screen, color, (350, 260), (350, 380), 3) 
+        if self.errors >= 3: pygame.draw.line(screen, color, (350, 280), (300, 330), 3) 
+        if self.errors >= 4: pygame.draw.line(screen, color, (350, 280), (400, 330), 3) 
+        if self.errors >= 5: pygame.draw.line(screen, color, (350, 380), (300, 450), 3) 
+        if self.errors >= 6: pygame.draw.line(screen, color, (350, 380), (400, 450), 3) 
