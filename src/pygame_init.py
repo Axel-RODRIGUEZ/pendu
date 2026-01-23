@@ -38,26 +38,23 @@ def init():
                 state = menu.win_menu(SCREEN, events, last_errors)
             case "loose":
                 state = menu.loose_menu(SCREEN, events, last_target_word)
-
-            # GAME DIFFICULTY PLAYED ON 
+                
+            # DIFFICULTY
             case "easy_hangman" | "medium_hangman" | "hard_hangman":
-                # 1. Si aucun jeu n'est en cours, on en crée un
                 if current_game is None:
-                    diff = state.split("_")[0] # Récupère "easy", "medium" ou "hard"
+                    diff = state.split("_")[0]
                     current_game = hanged_man.HangmanGame(diff, all_words)
 
-                # 2. On met à jour la logique
                 new_state, data = current_game.update(events)
                 
-                # 3. On dessine
                 current_game.draw(SCREEN)
 
-                # 4. Si le jeu renvoie un résultat, on change d'état et on détruit l'objet
                 if new_state:
                     state = new_state
                     if new_state == "win": last_errors = data
                     else: last_target_word = data
-                    current_game = None # On "nettoie" la partie pour la suivante
+                    current_game = None 
+
             # QUIT
             case "quit":
                 run = False
