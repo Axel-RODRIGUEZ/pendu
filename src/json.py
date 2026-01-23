@@ -49,7 +49,7 @@ def add_word(word, all_words):
         return True
     return False
 
-def delete_word_from_json(word_to_remove, all_words, filepath="src/words.json"):
+def delete_word_from_json(word_to_remove, all_words):
     found = False
     # On cherche dans chaque catégorie (easy, medium, hard)
     for category in all_words:
@@ -59,7 +59,7 @@ def delete_word_from_json(word_to_remove, all_words, filepath="src/words.json"):
             break # Mot trouvé et supprimé, on peut arrêter la boucle
     
     if found:
-        with open(filepath, "w", encoding="utf-8") as f:
+        with open("words.json", "w", encoding="utf-8") as f:
             json.dump(all_words, f, indent=4, ensure_ascii=False)
     return found
 
