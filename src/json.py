@@ -1,4 +1,53 @@
 import json
+import pygame
+
+class TextInput:
+    def __init__(self, x, y, width, height, font_size=30):
+        self.rect = pygame.Rect(x, y, width, height)
+        self.font = pygame.font.SysFont("Arial", font_size)
+        self.text = ""
+        self.active = True # Pour savoir si on écrit dedans
+        self.color = (0, 0, 0) # Texte noir
+
+    def handle_event(self, event):
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_RETURN:
+                return self.text # On renvoie le texte quand on appuie sur Entrée
+            elif event.key == pygame.K_BACKSPACE:
+                self.text = self.text[:-1] # Effacer le dernier caractère
+            else:
+                # On ajoute la lettre seulement si c'est un caractère valide
+                if len(event.unicode) > 0 and event.unicode.isprintable():
+                    self.text += event.unicode
+        return None
+
+    def draw(self, screen):
+        # On dessine le cadre du champ de saisie
+        pygame.draw.rect(screen, (200, 200, 200), self.rect, 2)
+        # On dessine le texte à l'intérieur
+        text_surf = self.font.render(self.text, True, self.color)
+        screen.blit(text_surf, (self.rect.x + 5, self.rect.y + 10))
+
+def save_json(all_words):
+    with open("words.json", "w", encoding="utf-8") as f:
+        json.dump(all_words, f, indent=4, ensure_ascii=False)
+
+def add_word(word, all_words):
+    word = word.upper().strip()
+    length = len(word)
+    
+    if length <= 5:
+        category = "easy"
+    elif length <= 9:
+        category = "medium"
+    else:
+        category = "hard"
+    
+    if word not in all_words[category]:
+        all_words[category].append(word)
+        save_json(all_words)
+        return True
+    return False
 
 def check_json_created():
     try:
@@ -7,7 +56,6 @@ def check_json_created():
         
     except:
         clear_word_list()
-
 
 def clear_word_list():
     default_data = {

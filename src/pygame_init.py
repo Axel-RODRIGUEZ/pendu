@@ -7,8 +7,9 @@ def init():
 
     SCREEN = pygame.display.set_mode((800, 600))
     pygame.display.set_caption("Jeu du Pendu")
-    all_words = json.load_json()
 
+    all_words = json.load_json()
+    input_box = None
 
     state = "menu"
     last_target_word = ""
@@ -31,14 +32,27 @@ def init():
             case "difficulty_menu":
                 state = menu.display_sub_menu(SCREEN, events)
             case "word_list_menu":
-                state = menu.word_list_sub_menu(SCREEN, events)
+                state = menu.word_list_sub_menu(SCREEN, events, all_words)
+        
+                if state == "add_word_mode":
+                    input_box = json.TextInput(300, 250, 200, 50)
+
+            case "add_word_mode":
+                new_state, new_word = menu.add_word_screen(SCREEN, events, input_box)
+                state = new_state
+                
+                if new_word:
+                    success = json.add_word(new_word, all_words)
+                    if success:
+                        print(f"'{new_word}' ajouté avec succès !")
+                    input_box = None 
             case "score_menu":
                 state = menu.score_sub_menu(SCREEN, events)
             case "win":
                 state = menu.win_menu(SCREEN, events, last_errors)
             case "loose":
                 state = menu.loose_menu(SCREEN, events, last_target_word)
-                
+
             # DIFFICULTY
             case "easy_hangman" | "medium_hangman" | "hard_hangman":
                 if current_game is None:
